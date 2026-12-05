@@ -443,7 +443,9 @@ export default {
   };
 })();
 </script>`;
+      const referralMarkup = '<div class="field" id="lhReferralSection"><label for="lhReferralStatus">REFERRAL / REFERENCE</label><select id="lhReferralStatus"><option value="no">No, I found Learning Hub myself</option><option value="yes">Yes, someone referred me</option></select><div id="lhReferralDetails" class="hidden" style="margin-top:10px"><div class="field"><label for="lhReferrerName">REFERRER\'S FULL NAME</label><input id="lhReferrerName" type="text" placeholder="Enter the person\'s full name"></div><div class="field"><label for="lhReferrerContact">REFERRER\'S CONTACT NUMBER OR REFERRAL CODE</label><input id="lhReferrerContact" type="text" placeholder="Phone number, email or referral code"></div></div><small style="display:block;margin-top:7px;color:#6a6052">If someone recommended Learning Hub, provide their details so we can verify the referral.</small></div>';
       return new HTMLRewriter()
+        .on("textarea#notes", { element(element) { element.after(referralMarkup, { html: true }); } })
         .on("body", { element(element) { element.append(checkoutEnhancement, { html: true }); } })
         .transform(assetResponse);
     }
