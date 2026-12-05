@@ -193,6 +193,8 @@ export default {
             "Customer: " + customerName,
             "Customer email: " + email,
             body.notes ? "Learning requirements: " + String(body.notes).trim() : "",
+            body.referralStatus === "yes" ? "Referred by: " + String(body.referrerName || "Name not provided").trim() : "Referral: No",
+            body.referralStatus === "yes" && body.referrerContact ? "Referrer contact / code: " + String(body.referrerContact).trim() : "",
             "Booking plan: " + String(body.plan || ""),
             "Lesson count: " + String(body.lessonCount || 1),
             "Lesson duration: " + (Number(body.plan === "demo" ? 30 : body.duration)) + " minutes",
@@ -353,6 +355,17 @@ export default {
     if (!course || !duration) return;
     const intro = document.querySelector("#lessonMode .panel > .sub");
     if (intro) intro.textContent = "Choose your course to see its 25-minute and 50-minute rates in PKR and approximate USD. Your selected rate and total also update automatically in the booking summary.";
+    const notesField = document.getElementById("notes");
+    if (notesField && !document.getElementById("lhReferralSection")) {
+      const section = document.createElement("div");
+      section.id = "lhReferralSection";
+      section.className = "field";
+      section.innerHTML = '<label for="lhReferralStatus">REFERRAL / REFERENCE</label><select id="lhReferralStatus"><option value="no">No, I found Learning Hub myself</option><option value="yes">Yes, someone referred me</option></select><div id="lhReferralDetails" class="hidden" style="margin-top:10px"><div class="field"><label for="lhReferrerName">REFERRER\'S FULL NAME</label><input id="lhReferrerName" type="text" placeholder="Enter the person\'s full name"></div><div class="field"><label for="lhReferrerContact">REFERRER\'S CONTACT NUMBER OR REFERRAL CODE</label><input id="lhReferrerContact" type="text" placeholder="Phone number, email or referral code"></div></div><small style="display:block;margin-top:7px;color:#6a6052">If someone recommended Learning Hub, provide their details so we can verify the referral.</small>';
+      notesField.parentNode.insertAdjacentElement("afterend", section);
+      const status = section.querySelector("#lhReferralStatus");
+      const details = section.querySelector("#lhReferralDetails");
+      status.addEventListener("change", () => details.classList.toggle("hidden", status.value !== "yes"));
+    }
     const ratesByCourse = {
       "Academic Tutoring":[1000,1500],"English Development":[1000,1500],"Study Skills":[1000,1500],"Specialist Learning Support":[1500,2000],
       "MBA Support":[1800,2500],"BBA Support":[1200,1800],"B.Ed Support":[1500,2000],"M.Ed Support":[1800,2500],
@@ -404,6 +417,9 @@ export default {
         if (payload.kind === "lesson") {
           payload.guardian = document.getElementById("guardian")?.value?.trim() || "";
           payload.notes = document.getElementById("notes")?.value?.trim() || "";
+          payload.referralStatus = document.getElementById("lhReferralStatus")?.value || "no";
+          payload.referrerName = document.getElementById("lhReferrerName")?.value?.trim() || "";
+          payload.referrerContact = document.getElementById("lhReferrerContact")?.value?.trim() || "";
           const selectedCourse = document.getElementById("course")?.value || payload.course;
           const rateMap = {
             "Academic Tutoring":[1000,1500],"English Development":[1000,1500],"Study Skills":[1000,1500],"Specialist Learning Support":[1500,2000],
